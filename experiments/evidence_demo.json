@@ -1,0 +1,106 @@
+[
+  {
+    "id": "tech-origin",
+    "kind": "source",
+    "origin": "simulated-lab-note",
+    "text": "AI and automation expand."
+  },
+  {
+    "id": "climate-survey",
+    "kind": "source",
+    "origin": "simulated-field-survey",
+    "text": "Climate, renewable, carbon and solar measurements."
+  },
+  {
+    "id": "energy-log",
+    "kind": "source",
+    "origin": "simulated-grid-log",
+    "text": "Renewable energy output rose."
+  },
+  {
+    "id": "public-record",
+    "kind": "source",
+    "origin": "simulated-public-filing",
+    "text": "Government surveillance and control expanded."
+  },
+  {
+    "id": "echo-1",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-2",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-3",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-4",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-5",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-6",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-7",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-8",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-9",
+    "kind": "reprint",
+    "parents": [
+      "tech-origin"
+    ],
+    "text": "AI automation model neural compute data expand."
+  },
+  {
+    "id": "echo-10",
+    "kind": "reprint",
+    "parents": [
+      "echo-9"
+    ],
+    "text": "AI automation model neural compute data expand."
+  }
+]

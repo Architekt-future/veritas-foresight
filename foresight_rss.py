@@ -12,6 +12,8 @@ import re
 from typing import List, Dict
 from datetime import datetime, timezone
 
+from foresight_matching import contains_phrase
+
 
 # RSS feeds — same philosophy as Veritas Context Engine
 # but trimmed for speed and independence
@@ -68,11 +70,9 @@ def _extract_headlines(xml: str, max_items: int = 10) -> List[str]:
 
 def _extract_topics(headlines: List[str]) -> List[str]:
     """Extract hot topics from headlines."""
-    text = ' '.join(headlines).lower()
     found = []
     for topic, keywords in TOPIC_CLUSTERS.items():
-        hits = sum(1 for kw in keywords if kw in text)
-        if hits >= 1:
+        if any(contains_phrase(h, kw) for h in headlines for kw in keywords):
             found.append(topic)
     return found
 
@@ -120,7 +120,7 @@ def get_field_context(max_feeds: int = 3) -> Dict:
                        'killed', 'conflict', 'explosion', 'threat', 'coup']
     crisis_hits = sum(
         1 for h in unique_headlines
-        if any(kw in h.lower() for kw in crisis_keywords)
+        if any(contains_phrase(h, kw) for kw in crisis_keywords)
     )
     crisis_level = min(round(crisis_hits / max(len(unique_headlines), 1) * 10, 1), 10.0)
 

@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Optional
 from datetime import datetime
 
+from foresight_matching import contains_phrase, contains_scenario_keyword
+
 
 @dataclass
 class Future:
@@ -101,9 +103,12 @@ class ForesightEngine:
         ),
     ]
 
-    def __init__(self, futures: List[Future] = None, seed: Optional[int] = None):
+    def __init__(self, futures: List[Future] = None, seed: Optional[int] = None,
+                 *, rng: Optional[random.Random] = None):
+        # Keep the legacy stream for existing callers; audits may inject a private one.
+        self._rng = random if rng is None else rng
         if seed is not None:
-            random.seed(seed)
+            self._rng.seed(seed)
         self.futures = [Future(**vars(f)) for f in (futures or self.DEFAULT_FUTURES)]
         self.history: List[ResonanceSnapshot] = []
         self.iteration = 0
@@ -133,14 +138,14 @@ class ForesightEngine:
         field_lower = [t.lower() for t in (field_context or [])]
 
         # Base resonance from keyword matching
-        keyword_hits = sum(1 for kw in future.keywords if kw.lower() in arg_lower)
+        keyword_hits = sum(1 for kw in future.keywords if contains_scenario_keyword(arg_lower, kw))
         base_resonance = 1.0 + (keyword_hits * 0.25)  # each keyword adds 25%
 
         # Field context boost — if hot topics align with future keywords
         field_hits = sum(
             1 for kw in future.keywords
             for topic in field_lower
-            if kw.lower() in topic or topic in kw.lower()
+            if contains_scenario_keyword(topic, kw) or contains_phrase(kw, topic)
         )
         field_boost = 1.0 + (field_hits * 0.15)
 
@@ -149,7 +154,7 @@ class ForesightEngine:
         negation_patterns = [f"not {w}" for w in core_words] + \
                             [f"no {w}" for w in core_words] + \
                             [f"against {w}" for w in core_words]
-        if any(pat in arg_lower for pat in negation_patterns):
+        if any(contains_phrase(arg_lower, pat) for pat in negation_patterns):
             return 0.2  # strong suppression
 
         return min(base_resonance * field_boost, 3.5)  # cap at 3.5x
@@ -164,7 +169,7 @@ class ForesightEngine:
         matched = []
         for h in headlines:
             h_lower = h.lower()
-            hits = sum(1 for kw in future.keywords if kw.lower() in h_lower)
+            hits = sum(1 for kw in future.keywords if contains_scenario_keyword(h_lower, kw))
             if hits >= 1:
                 matched.append((hits, h))
         # Sort by hit count, return top 3
@@ -191,7 +196,7 @@ class ForesightEngine:
                 r = min(r, 5.0)
             elif temperature > 1.0:
                 r = 1.0 + (r - 1.0) / temperature
-            n = 1.0 + random.uniform(-effective_noise, effective_noise)
+            n = 1.0 + self._rng.uniform(-effective_noise, effective_noise)
             f.probability *= max(r * n, 0.01)
         self._normalize()
 
@@ -201,7 +206,7 @@ class ForesightEngine:
         Not deterministic: higher probability = more likely, not certain.
         """
         weights = [f.probability for f in self.futures]
-        return random.choices(self.futures, weights=weights, k=1)[0]
+        return self._rng.choices(self.futures, weights=weights, k=1)[0]
 
     def generate_feedback(self, realized: Future) -> str:
         """
@@ -209,16 +214,19 @@ class ForesightEngine:
         that reflects what was actualized.
         This is the self-reinforcing loop (Cassandra effect).
         """
-        kw = random.choice(realized.keywords)
-        r = random.random()
+        kw = self._rng.choice(realized.keywords)
+        self._rng.random()  # Preserve the legacy sequence of draws.
+        return self._rng.choice(self.feedback_templates(realized, kw))
 
-        templates = [
+    @staticmethod
+    def feedback_templates(realized: Future, kw: str):
+        """Return the possible feedback texts for one scenario keyword."""
+        return [
             f"The trend toward {realized.core_logic} is accelerating — focus on {kw}",
             f"Evidence of {kw} confirms the {realized.name} trajectory",
             f"Prioritize {kw} and related strategies for {realized.name}",
             f"The {realized.name} scenario is gaining momentum through {kw}",
         ]
-        return random.choice(templates)
 
     def step(self, argument: str = None, field_context: List[str] = None,
              temperature: float = 1.0) -> ResonanceSnapshot:
