@@ -13,7 +13,8 @@ DOSES = (1, 2, 4, 8, 16, 32)
 MODES = ("no_feedback", "freeze_after_history", "feedback_on")
 
 
-def challenge(weights, mode, target, dose, seed, steps, settings):
+def challenge(weights, mode, target, dose, seed, steps, settings, *, feedback_steps=None):
+    """An optional post-correction step set overrides the fixed feedback mode."""
     _, _, neutral, symmetric = settings
     rng = random.Random(0)
     engine = AuditEngine(rng=rng)
@@ -23,10 +24,11 @@ def challenge(weights, mode, target, dose, seed, steps, settings):
     engine.apply_argument("", noise=0, temperature=1)
     schedule = random.Random(seed ^ 0x640063)
     history = [{f.name: f.probability for f in engine.futures}]
-    for _ in range(steps):
+    for step in range(1, steps + 1):
         rng.seed(schedule.getrandbits(64))
         selected = engine.collapse()
-        engine.active_scores = symmetric[selected.name] if mode == "feedback_on" else neutral
+        active = mode == "feedback_on" if feedback_steps is None else step in feedback_steps
+        engine.active_scores = symmetric[selected.name] if active else neutral
         rng.seed(schedule.getrandbits(64))
         engine.apply_argument("", noise=FEEDBACK_NOISE, temperature=1)
         history.append({f.name: f.probability for f in engine.futures})
