@@ -1,10 +1,13 @@
 """Audit explicitly declared evidence provenance without fetching external data."""
 import argparse
 import json
+from itertools import combinations
 from math import exp, fsum, log
 from pathlib import Path
 
 from foresight_engine import ForesightEngine
+
+PAIR_AUDIT_MAX_SOURCES = 40
 
 KINDS = {'source', 'reprint', 'interpretation', 'generated', 'unknown'}
 
@@ -90,9 +93,12 @@ def leaders(weights):
     return [n for n, value in weights.items() if abs(value - top) <= 1e-12]
 
 
-def audit(records):
+def audit(records, *, pair_sensitivity=False):
     by_id = validate(records)
     lineage = ancestry(by_id)
+    source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
+    if pair_sensitivity and len(source_ids) > PAIR_AUDIT_MAX_SOURCES:
+        raise ValueError(f'pair audit supports at most {PAIR_AUDIT_MAX_SOURCES} declared sources')
     engine = ForesightEngine()
     initial = {f.name: log(f.probability) for f in engine.futures}
     row_log = {
@@ -100,7 +106,6 @@ def audit(records):
               for f in engine.futures}
         for key, row in by_id.items()
     }
-    source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
 
     def total(keys):
         return {name: fsum([base, *(row_log[k][name] for k in keys)])
@@ -123,7 +128,7 @@ def audit(records):
         'interpretation': 'interpretation_not_evidence', 'generated': 'system_text_not_evidence',
         'unknown': 'origin_unresolved',
     }
-    return {
+    result = {
         'method': 'declared-provenance-v1', 'eligible_sources': len(source_ids),
         'records': [{**row, 'source_ancestors': sorted(lineage[key][0]),
                      'has_unresolved_ancestry': lineage[key][1],
@@ -136,14 +141,34 @@ def audit(records):
                                                               a['removed_source'])),
     }
 
+    if pair_sensitivity:
+        changes_alone = {row['removed_source']: row['leader_changed'] for row in leave_out}
+        pairs = []
+        for left, right in combinations(source_ids, 2):
+            weights = normalized({
+                name: fsum((combined[name], -row_log[left][name], -row_log[right][name]))
+                for name in combined
+            })
+            current = leaders(weights)
+            changed = current != first
+            pairs.append({
+                'removed_sources': [left, right], 'weights': weights, 'leaders': current,
+                'leader_changed': changed,
+                'missed_by_single_removals': changed and not (changes_alone[left] or changes_alone[right]),
+            })
+        result['leave_two_sources_out'] = pairs
+    return result
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path, help='JSON array of declared evidence records')
+    parser.add_argument('--pairs', action='store_true',
+                        help='also audit every pair of declared source removals (max 40 sources)')
     args = parser.parse_args()
     try:
         records = json.loads(args.input.read_text(encoding='utf-8'))
-        result = audit(records)
+        result = audit(records, pair_sensitivity=args.pairs)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -1,0 +1,6 @@
+[
+  {"id":"field","kind":"source","origin":"synthetic-field","text":"Climate and solar measurements."},
+  {"id":"grid","kind":"source","origin":"synthetic-grid","text":"Renewable energy output rose."},
+  {"id":"filing","kind":"source","origin":"synthetic-filing","text":"Surveillance expanded."},
+  {"id":"copy","kind":"reprint","parents":["field"],"text":"Climate renewable solar carbon."}
+]
