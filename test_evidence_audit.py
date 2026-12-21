@@ -56,6 +56,35 @@ class EvidenceAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'cycle'):
             audit([dict(id='x', kind='reprint', text='AI', parents=['x'])])
 
+    def test_pair_audit_detects_flip_missed_by_every_single_removal(self):
+        fixture = DEMO.with_name('evidence_pair_demo.json')
+        rows = json.loads(fixture.read_text())
+        data = subprocess.check_output([sys.executable, '-B', '-m',
+                                        'foresight_evidence_audit', str(fixture), '--pairs'])
+        result = json.loads(data)
+        self.assertNotIn('leave_two_sources_out', audit(rows))
+        self.assertFalse(any(row['leader_changed'] for row in result['leave_one_source_out']))
+        pairs = result['leave_two_sources_out']
+        self.assertEqual(pairs, audit(list(reversed(rows)), pair_sensitivity=True)['leave_two_sources_out'])
+        self.assertEqual(pairs, audit(rows[:-1], pair_sensitivity=True)['leave_two_sources_out'])
+        self.assertEqual(len(pairs), 3)
+        flagged = [row for row in pairs if row['missed_by_single_removals']]
+        self.assertEqual(len(flagged), 1)
+        self.assertEqual(flagged[0]['removed_sources'], ['field', 'grid'])
+        self.assertEqual(flagged[0]['leaders'], ['Control-Consolidation'])
+        for pair in pairs:
+            remaining = [row for row in rows[:-1] if row['id'] not in pair['removed_sources']]
+            fresh = audit(remaining)['weights']['source_only']
+            for name in fresh:
+                self.assertAlmostEqual(pair['weights'][name], fresh[name])
+
+    def test_pair_audit_bounds_work_and_handles_fewer_than_two_sources(self):
+        self.assertEqual(audit(self.rows[:1], pair_sensitivity=True)['leave_two_sources_out'], [])
+        rows = [dict(id=str(n), kind='source', origin=f'synthetic-{n}', text='solar')
+                for n in range(41)]
+        with self.assertRaisesRegex(ValueError, 'at most 40'):
+            audit(rows, pair_sensitivity=True)
+
     def test_long_chain_and_cli(self):
         rows = [self.rows[0]]
         for k in range(1150):
