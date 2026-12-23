@@ -85,6 +85,75 @@ class EvidenceAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'at most 40'):
             audit(rows, pair_sensitivity=True)
 
+    def test_dependency_group_can_flip_leader_when_all_pairs_miss(self):
+        fixture = DEMO.with_name('evidence_group_demo.json')
+        group_file = DEMO.with_name('evidence_dependency_groups.json')
+        rows = json.loads(fixture.read_text())
+        groups = json.loads(group_file.read_text())
+        raw = subprocess.check_output([sys.executable, '-B', '-m',
+                                       'foresight_evidence_audit', str(fixture),
+                                       '--pairs', '--groups', str(group_file)])
+        result = json.loads(raw)
+        self.assertFalse(any(row['leader_changed'] for row in result['leave_one_source_out']))
+        self.assertFalse(any(row['leader_changed'] for row in result['leave_two_sources_out']))
+        sensitivity = result['dependency_group_sensitivity']
+        self.assertEqual(sensitivity['not_covered_source_ids'], ['filing'])
+        group = sensitivity['groups'][0]
+        self.assertTrue(group['leader_changed'])
+        self.assertFalse(group['prior_only'])
+        self.assertEqual(group['remaining_source_count'], 1)
+        self.assertEqual(group['leaders'], ['Control-Consolidation'])
+        self.assertEqual(group['weights'], audit([rows[3]])['weights']['source_only'])
+        self.assertNotIn('dependency_group_sensitivity', audit(rows))
+        self.assertEqual(result['weights'], audit(rows)['weights'])
+        self.assertEqual(sensitivity, audit(list(reversed(rows)),
+                         dependency_groups=groups)['dependency_group_sensitivity'])
+        self.assertEqual(sensitivity, audit(rows[:-1],
+                         dependency_groups=groups)['dependency_group_sensitivity'])
+
+    def test_overlapping_groups_are_independent_sensitivity_cases(self):
+        rows = self.rows[:4]
+        ids = [row['id'] for row in rows]
+        groups = [dict(id='second', source_ids=ids[1:3]),
+                  dict(id='first', source_ids=ids[:2]),
+                  dict(id='all', source_ids=ids)]
+        result = audit(rows, dependency_groups=groups)['dependency_group_sensitivity']
+        self.assertEqual(result, audit(rows, dependency_groups=list(reversed(groups)))
+                         ['dependency_group_sensitivity'])
+        self.assertEqual(result['not_covered_source_ids'], [])
+        for group in result['groups']:
+            remaining = [row for row in rows if row['id'] not in group['removed_sources']]
+            if not remaining:
+                self.assertTrue(group['prior_only'])
+                self.assertEqual(group['remaining_source_count'], 0)
+                self.assertEqual(len(group['leaders']), 5)
+                for weight in group['weights'].values():
+                    self.assertAlmostEqual(weight, 0.2)
+            else:
+                self.assertFalse(group['prior_only'])
+                self.assertEqual(group['weights'], audit(remaining)['weights']['source_only'])
+        no_groups = audit(rows, dependency_groups=[])['dependency_group_sensitivity']
+        self.assertEqual(no_groups, {'groups': [], 'not_covered_source_ids': sorted(ids)})
+
+    def test_dependency_groups_reject_ambiguous_or_non_source_members(self):
+        source = self.rows[0]['id']
+        reprint = self.rows[-1]['id']
+        invalid = [
+            ({}, 'must be an array'),
+            ([dict(id=' ', source_ids=[source])], 'nonblank id'),
+            ([dict(id='g', source_ids=[])], 'non-empty array'),
+            ([dict(id='g', source_ids=[source, source])], 'duplicate source id'),
+            ([dict(id='g', source_ids=['absent'])], 'not a declared source'),
+            ([dict(id='g', source_ids=[reprint])], 'not a declared source'),
+            ([dict(id='g', source_ids=[source]), dict(id=' g ', source_ids=[source])],
+             'duplicate dependency group'),
+            ([dict(id=str(n), source_ids=[source]) for n in range(101)], 'at most 100'),
+        ]
+        for groups, message in invalid:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    audit(self.rows, dependency_groups=groups)
+
     def test_long_chain_and_cli(self):
         rows = [self.rows[0]]
         for k in range(1150):

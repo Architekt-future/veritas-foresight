@@ -8,6 +8,7 @@ from pathlib import Path
 from foresight_engine import ForesightEngine
 
 PAIR_AUDIT_MAX_SOURCES = 40
+DEPENDENCY_AUDIT_MAX_GROUPS = 100
 
 KINDS = {'source', 'reprint', 'interpretation', 'generated', 'unknown'}
 
@@ -93,12 +94,38 @@ def leaders(weights):
     return [n for n, value in weights.items() if abs(value - top) <= 1e-12]
 
 
-def audit(records, *, pair_sensitivity=False):
+def validate_dependency_groups(groups, source_ids):
+    """Groups are declared shared dependencies, not inferred common origins."""
+    if not isinstance(groups, list) or len(groups) > DEPENDENCY_AUDIT_MAX_GROUPS:
+        raise ValueError(f'dependency groups must be an array of at most {DEPENDENCY_AUDIT_MAX_GROUPS} groups')
+    known = set(source_ids)
+    by_id = {}
+    for group in groups:
+        if not isinstance(group, dict) or not _nonblank(group.get('id')):
+            raise ValueError('each dependency group needs a nonblank id')
+        key = group['id'].strip()
+        members = group.get('source_ids')
+        if key in by_id:
+            raise ValueError(f'duplicate dependency group: {key}')
+        if not isinstance(members, list) or not members or any(not _nonblank(x) for x in members):
+            raise ValueError(f'{key}: source_ids must be a non-empty array of source ids')
+        if len(set(members)) != len(members):
+            raise ValueError(f'{key}: duplicate source id')
+        invalid = set(members) - known
+        if invalid:
+            raise ValueError(f'{key}: not a declared source: {", ".join(sorted(invalid))}')
+        by_id[key] = sorted(members)
+    return by_id
+
+
+def audit(records, *, pair_sensitivity=False, dependency_groups=None):
     by_id = validate(records)
     lineage = ancestry(by_id)
     source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
     if pair_sensitivity and len(source_ids) > PAIR_AUDIT_MAX_SOURCES:
         raise ValueError(f'pair audit supports at most {PAIR_AUDIT_MAX_SOURCES} declared sources')
+    groups = (None if dependency_groups is None
+              else validate_dependency_groups(dependency_groups, source_ids))
     engine = ForesightEngine()
     initial = {f.name: log(f.probability) for f in engine.futures}
     row_log = {
@@ -157,6 +184,24 @@ def audit(records, *, pair_sensitivity=False):
                 'missed_by_single_removals': changed and not (changes_alone[left] or changes_alone[right]),
             })
         result['leave_two_sources_out'] = pairs
+
+    if groups is not None:
+        covered = set().union(*(set(ids) for ids in groups.values()))
+        results = []
+        for key, ids in sorted(groups.items()):
+            remaining = sorted(set(source_ids) - set(ids))
+            weights = normalized(total(remaining))
+            current = leaders(weights)
+            results.append({
+                'group_id': key, 'removed_sources': ids,
+                'remaining_source_count': len(remaining), 'prior_only': not remaining,
+                'weights': weights, 'leaders': current, 'leader_changed': current != first,
+                'weight_redistributed_pp': 50 * fsum(abs(eligible[n] - weights[n]) for n in eligible)
+            })
+        result['dependency_group_sensitivity'] = {
+            'groups': results,
+            'not_covered_source_ids': sorted(set(source_ids) - covered),
+        }
     return result
 
 
@@ -165,10 +210,15 @@ def main():
     parser.add_argument('input', type=Path, help='JSON array of declared evidence records')
     parser.add_argument('--pairs', action='store_true',
                         help='also audit every pair of declared source removals (max 40 sources)')
+    parser.add_argument('--groups', type=Path,
+                        help='JSON array of declared dependency groups; remove each group separately')
     args = parser.parse_args()
     try:
         records = json.loads(args.input.read_text(encoding='utf-8'))
-        result = audit(records, pair_sensitivity=args.pairs)
+        groups = json.loads(args.groups.read_text(encoding='utf-8')) if args.groups else None
+        if args.groups and groups is None:
+            raise ValueError('dependency groups must be a JSON array, not null')
+        result = audit(records, pair_sensitivity=args.pairs, dependency_groups=groups)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))
