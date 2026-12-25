@@ -154,6 +154,62 @@ class EvidenceAuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     audit(self.rows, dependency_groups=groups)
 
+    def test_joint_overlapping_groups_recompute_once_per_source(self):
+        fixture = DEMO.with_name('evidence_group_demo.json')
+        group_file = DEMO.with_name('evidence_group_overlap.json')
+        rows = json.loads(fixture.read_text())
+        groups = json.loads(group_file.read_text())
+        raw = subprocess.check_output([sys.executable, '-B', '-m',
+                                       'foresight_evidence_audit', str(fixture),
+                                       '--pairs', '--groups', str(group_file), '--group-pairs'])
+        result = json.loads(raw)
+        self.assertFalse(any(row['leader_changed'] for row in result['leave_two_sources_out']))
+        self.assertFalse(any(row['leader_changed'] for row in result['dependency_group_sensitivity']['groups']))
+        pair, = result['dependency_group_pair_sensitivity']
+        self.assertEqual(pair['removed_sources'], ['field', 'grid', 'lab'])
+        self.assertEqual(pair['shared_sources'], ['grid'])
+        self.assertEqual(pair['remaining_source_count'], 1)
+        self.assertEqual(pair['weights'], audit([rows[3]])['weights']['source_only'])
+        self.assertEqual(pair['leaders'], ['Control-Consolidation'])
+        self.assertTrue(pair['missed_by_single_group_removals'])
+        self.assertFalse(pair['prior_only'])
+        self.assertEqual(result['weights'], audit(rows)['weights'])
+        self.assertEqual(result['dependency_group_pair_sensitivity'],
+                         audit(list(reversed(rows[:-1])), dependency_groups=list(reversed(groups)),
+                               group_pair_sensitivity=True)['dependency_group_pair_sensitivity'])
+        self.assertNotIn('dependency_group_pair_sensitivity', audit(rows, dependency_groups=groups))
+
+    def test_group_pairs_prior_only_and_duplicate_membership_not_double_counted(self):
+        rows = self.rows[:4]
+        ids = [row['id'] for row in rows]
+        groups = [dict(id='a', source_ids=ids[:2]), dict(id='b', source_ids=ids[:2]),
+                  dict(id='c', source_ids=ids[2:])]
+        pairs = audit(rows, dependency_groups=groups,
+                      group_pair_sensitivity=True)['dependency_group_pair_sensitivity']
+        self.assertEqual(len(pairs), 3)
+        duplicate = pairs[0]
+        self.assertEqual(duplicate['group_ids'], ['a', 'b'])
+        self.assertEqual(duplicate['weights'], audit(rows[2:])['weights']['source_only'])
+        self.assertFalse(duplicate['missed_by_single_group_removals'])
+        for pair in pairs[1:]:
+            self.assertTrue(pair['prior_only'])
+            self.assertEqual(pair['remaining_source_count'], 0)
+            self.assertEqual(pair['shared_sources'], [])
+            self.assertEqual(len(pair['leaders']), 5)
+            for weight in pair['weights'].values():
+                self.assertAlmostEqual(weight, 0.2)
+
+    def test_group_pair_bounds_and_required_declarations(self):
+        with self.assertRaisesRegex(ValueError, 'requires declared dependency groups'):
+            audit(self.rows, group_pair_sensitivity=True)
+        source = self.rows[0]['id']
+        groups = [dict(id=str(n), source_ids=[source]) for n in range(41)]
+        with self.assertRaisesRegex(ValueError, 'at most 40 groups'):
+            audit(self.rows, dependency_groups=groups, group_pair_sensitivity=True)
+        for group_list in ([], groups[:1]):
+            self.assertEqual(audit(self.rows, dependency_groups=group_list,
+                                   group_pair_sensitivity=True)['dependency_group_pair_sensitivity'], [])
+
     def test_long_chain_and_cli(self):
         rows = [self.rows[0]]
         for k in range(1150):

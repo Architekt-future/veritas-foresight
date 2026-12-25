@@ -9,6 +9,7 @@ from foresight_engine import ForesightEngine
 
 PAIR_AUDIT_MAX_SOURCES = 40
 DEPENDENCY_AUDIT_MAX_GROUPS = 100
+GROUP_PAIR_AUDIT_MAX_GROUPS = 40
 
 KINDS = {'source', 'reprint', 'interpretation', 'generated', 'unknown'}
 
@@ -118,7 +119,8 @@ def validate_dependency_groups(groups, source_ids):
     return by_id
 
 
-def audit(records, *, pair_sensitivity=False, dependency_groups=None):
+def audit(records, *, pair_sensitivity=False, dependency_groups=None,
+          group_pair_sensitivity=False):
     by_id = validate(records)
     lineage = ancestry(by_id)
     source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
@@ -126,6 +128,11 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None):
         raise ValueError(f'pair audit supports at most {PAIR_AUDIT_MAX_SOURCES} declared sources')
     groups = (None if dependency_groups is None
               else validate_dependency_groups(dependency_groups, source_ids))
+    if group_pair_sensitivity:
+        if groups is None:
+            raise ValueError('group pair audit requires declared dependency groups')
+        if len(groups) > GROUP_PAIR_AUDIT_MAX_GROUPS:
+            raise ValueError(f'group pair audit supports at most {GROUP_PAIR_AUDIT_MAX_GROUPS} groups')
     engine = ForesightEngine()
     initial = {f.name: log(f.probability) for f in engine.futures}
     row_log = {
@@ -202,6 +209,26 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None):
             'groups': results,
             'not_covered_source_ids': sorted(set(source_ids) - covered),
         }
+        if group_pair_sensitivity:
+            changed_alone = {row['group_id']: row['leader_changed'] for row in results}
+            group_sets = {key: set(ids) for key, ids in groups.items()}
+            pair_results = []
+            for left, right in combinations(sorted(groups), 2):
+                union = group_sets[left] | group_sets[right]
+                remaining = sorted(set(source_ids) - union)
+                weights = normalized(total(remaining))
+                current = leaders(weights)
+                changed = current != first
+                pair_results.append({
+                    'group_ids': [left, right], 'removed_sources': sorted(union),
+                    'shared_sources': sorted(group_sets[left] & group_sets[right]),
+                    'remaining_source_count': len(remaining), 'prior_only': not remaining,
+                    'weights': weights, 'leaders': current, 'leader_changed': changed,
+                    'missed_by_single_group_removals': changed and not (
+                        changed_alone[left] or changed_alone[right]),
+                    'weight_redistributed_pp': 50 * fsum(abs(eligible[n] - weights[n]) for n in eligible),
+                })
+            result['dependency_group_pair_sensitivity'] = pair_results
     return result
 
 
@@ -212,13 +239,16 @@ def main():
                         help='also audit every pair of declared source removals (max 40 sources)')
     parser.add_argument('--groups', type=Path,
                         help='JSON array of declared dependency groups; remove each group separately')
+    parser.add_argument('--group-pairs', action='store_true',
+                        help='audit each pair of declared groups as one union (requires --groups, max 40 groups)')
     args = parser.parse_args()
     try:
         records = json.loads(args.input.read_text(encoding='utf-8'))
         groups = json.loads(args.groups.read_text(encoding='utf-8')) if args.groups else None
         if args.groups and groups is None:
             raise ValueError('dependency groups must be a JSON array, not null')
-        result = audit(records, pair_sensitivity=args.pairs, dependency_groups=groups)
+        result = audit(records, pair_sensitivity=args.pairs, dependency_groups=groups,
+                       group_pair_sensitivity=args.group_pairs)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))
