@@ -1,0 +1,4 @@
+[
+  {"id":"measurement-path-a","source_ids":["field","grid"]},
+  {"id":"measurement-path-b","source_ids":["grid","lab"]}
+]
