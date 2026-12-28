@@ -210,6 +210,60 @@ class EvidenceAuditTests(unittest.TestCase):
             self.assertEqual(audit(self.rows, dependency_groups=group_list,
                                    group_pair_sensitivity=True)['dependency_group_pair_sensitivity'], [])
 
+    def test_minimum_sets_find_three_removals_without_declared_groups(self):
+        fixture = DEMO.with_name('evidence_group_demo.json')
+        rows = json.loads(fixture.read_text())
+        raw = subprocess.check_output([sys.executable, '-B', '-m',
+                                       'foresight_evidence_audit', str(fixture), '--minimum-removals'])
+        report = json.loads(raw)
+        result = report['minimum_removal_sensitivity']
+        self.assertEqual(result['status'], 'FOUND')
+        self.assertEqual(result['minimum_removed_count'], 3)
+        self.assertEqual(result['tested_layers'], [
+            {'removed_count': 1, 'tested': 4, 'changed': 0},
+            {'removed_count': 2, 'tested': 6, 'changed': 0},
+            {'removed_count': 3, 'tested': 4, 'changed': 1}])
+        example, = result['minimal_examples']
+        self.assertEqual(example['removed_sources'], ['field', 'grid', 'lab'])
+        self.assertEqual(example['remaining_sources'], ['filing'])
+        self.assertEqual(example['weights'], audit([rows[3]])['weights']['source_only'])
+        self.assertEqual(example['leaders'], ['Control-Consolidation'])
+        self.assertEqual(example['original_leaders_retained'], [])
+        self.assertEqual(report['weights'], audit(rows)['weights'])
+        self.assertNotIn('minimum_removal_sensitivity', audit(rows))
+        self.assertEqual(result, audit(list(reversed(rows[:-1])), minimum_removals=True)
+                         ['minimum_removal_sensitivity'])
+
+    def test_minimum_sets_complete_layer_with_tied_baseline(self):
+        rows = [dict(id='a', kind='source', origin='a', text='Solar.'),
+                dict(id='b', kind='source', origin='b', text='Surveillance.')]
+        result = audit(rows, minimum_removals=True)['minimum_removal_sensitivity']
+        self.assertEqual(result['minimum_removed_count'], 1)
+        self.assertEqual(result['tested_layers'], [{'removed_count': 1, 'tested': 2, 'changed': 2}])
+        self.assertEqual([x['removed_sources'] for x in result['minimal_examples']], [['a'], ['b']])
+        self.assertEqual([x['original_leaders_retained'] for x in result['minimal_examples']],
+                         [['Control-Consolidation'], ['Green-Symbiosis']])
+
+    def test_minimum_sets_stable_and_prior_only_are_distinct(self):
+        rows = [dict(id=str(n), kind='source', origin=f'synthetic-{n}', text='Solar.')
+                for n in range(12)]
+        result = audit(rows, minimum_removals=True)['minimum_removal_sensitivity']
+        self.assertEqual(result['status'], 'NO_CHANGE_WITH_EVIDENCE_REMAINING')
+        self.assertIsNone(result['minimum_removed_count'])
+        self.assertEqual(sum(layer['tested'] for layer in result['tested_layers']), 4094)
+        self.assertEqual(result['minimal_examples'], [])
+        self.assertTrue(result['prior_only']['leader_changed'])
+        self.assertEqual(len(result['prior_only']['leaders']), 5)
+        with self.assertRaisesRegex(ValueError, 'at most 12'):
+            audit(rows + [dict(id='13', kind='source', origin='extra', text='Solar.')],
+                  minimum_removals=True)
+        single = audit(rows[:1], minimum_removals=True)['minimum_removal_sensitivity']
+        self.assertEqual(single['status'], 'NO_CHANGE_WITH_EVIDENCE_REMAINING')
+        self.assertEqual(single['tested_layers'], [])
+        empty = audit([dict(id='u', kind='unknown', text='Solar.')], minimum_removals=True)
+        self.assertEqual(empty['minimum_removal_sensitivity']['status'], 'NO_ELIGIBLE_SOURCES')
+        self.assertFalse(empty['minimum_removal_sensitivity']['prior_only']['leader_changed'])
+
     def test_long_chain_and_cli(self):
         rows = [self.rows[0]]
         for k in range(1150):

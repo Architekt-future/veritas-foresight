@@ -10,6 +10,7 @@ from foresight_engine import ForesightEngine
 PAIR_AUDIT_MAX_SOURCES = 40
 DEPENDENCY_AUDIT_MAX_GROUPS = 100
 GROUP_PAIR_AUDIT_MAX_GROUPS = 40
+MINIMUM_AUDIT_MAX_SOURCES = 12
 
 KINDS = {'source', 'reprint', 'interpretation', 'generated', 'unknown'}
 
@@ -120,12 +121,14 @@ def validate_dependency_groups(groups, source_ids):
 
 
 def audit(records, *, pair_sensitivity=False, dependency_groups=None,
-          group_pair_sensitivity=False):
+          group_pair_sensitivity=False, minimum_removals=False):
     by_id = validate(records)
     lineage = ancestry(by_id)
     source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
     if pair_sensitivity and len(source_ids) > PAIR_AUDIT_MAX_SOURCES:
         raise ValueError(f'pair audit supports at most {PAIR_AUDIT_MAX_SOURCES} declared sources')
+    if minimum_removals and len(source_ids) > MINIMUM_AUDIT_MAX_SOURCES:
+        raise ValueError(f'minimum-removal audit supports at most {MINIMUM_AUDIT_MAX_SOURCES} declared sources')
     groups = (None if dependency_groups is None
               else validate_dependency_groups(dependency_groups, source_ids))
     if group_pair_sensitivity:
@@ -192,6 +195,39 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None,
             })
         result['leave_two_sources_out'] = pairs
 
+    if minimum_removals:
+        # Enumerate in increasing cardinality. Complete the first changing
+        # layer rather than choosing an arbitrary first witness. Empty
+        # evidence is reported separately; it is not a rival conclusion.
+        counts, examples = [], []
+        source_set = set(source_ids)
+        for size in range(1, len(source_ids)):
+            checked = 0
+            for removed in combinations(source_ids, size):
+                checked += 1
+                remaining = sorted(source_set.difference(removed))
+                weights = normalized(total(remaining))
+                current = leaders(weights)
+                if current != first:
+                    examples.append({
+                        'removed_sources': list(removed), 'remaining_sources': remaining,
+                        'weights': weights, 'leaders': current,
+                        'original_leaders_retained': sorted(set(first).intersection(current)),
+                    })
+            counts.append({'removed_count': size, 'tested': checked, 'changed': len(examples)})
+            if examples:
+                break
+        prior_weights = normalized(initial)
+        result['minimum_removal_sensitivity'] = {
+            'status': ('NO_ELIGIBLE_SOURCES' if not source_ids else
+                       'FOUND' if examples else 'NO_CHANGE_WITH_EVIDENCE_REMAINING'),
+            'minimum_removed_count': counts[-1]['removed_count'] if examples else None,
+            'tested_layers': counts, 'minimal_examples': examples,
+            'prior_only': {'removed_sources': source_ids, 'weights': prior_weights,
+                           'leaders': leaders(prior_weights),
+                           'leader_changed': first != leaders(prior_weights)},
+        }
+
     if groups is not None:
         covered = set().union(*(set(ids) for ids in groups.values()))
         results = []
@@ -241,6 +277,8 @@ def main():
                         help='JSON array of declared dependency groups; remove each group separately')
     parser.add_argument('--group-pairs', action='store_true',
                         help='audit each pair of declared groups as one union (requires --groups, max 40 groups)')
+    parser.add_argument('--minimum-removals', action='store_true',
+                        help='find smallest removal sets changing leaders while evidence remains (max 12 sources)')
     args = parser.parse_args()
     try:
         records = json.loads(args.input.read_text(encoding='utf-8'))
@@ -248,7 +286,7 @@ def main():
         if args.groups and groups is None:
             raise ValueError('dependency groups must be a JSON array, not null')
         result = audit(records, pair_sensitivity=args.pairs, dependency_groups=groups,
-                       group_pair_sensitivity=args.group_pairs)
+                       group_pair_sensitivity=args.group_pairs, minimum_removals=args.minimum_removals)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))
