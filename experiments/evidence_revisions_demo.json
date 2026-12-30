@@ -1,0 +1,5 @@
+[
+  {"id":"correction-flip","source_id":"field","expected_text":"Climate and solar measurements.","replacement_text":"Surveillance, control, authoritarian government, restrictions, censorship, monitoring, power, limits and bans."},
+  {"id":"no-op","source_id":"grid","expected_text":"Renewable energy output rose.","replacement_text":"Renewable energy output rose."},
+  {"id":"wording-control","source_id":"field","expected_text":"Climate and solar measurements.","replacement_text":"Climate and solar records."}
+]
