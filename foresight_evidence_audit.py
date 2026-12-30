@@ -11,6 +11,7 @@ PAIR_AUDIT_MAX_SOURCES = 40
 DEPENDENCY_AUDIT_MAX_GROUPS = 100
 GROUP_PAIR_AUDIT_MAX_GROUPS = 40
 MINIMUM_AUDIT_MAX_SOURCES = 12
+REVISION_AUDIT_MAX_CASES = 100
 
 KINDS = {'source', 'reprint', 'interpretation', 'generated', 'unknown'}
 
@@ -120,8 +121,31 @@ def validate_dependency_groups(groups, source_ids):
     return by_id
 
 
+def validate_source_revisions(revisions, by_id):
+    """Independent, explicitly declared replacement scenarios; never new evidence."""
+    if not isinstance(revisions, list) or len(revisions) > REVISION_AUDIT_MAX_CASES:
+        raise ValueError(f'source revisions must be an array of at most {REVISION_AUDIT_MAX_CASES} cases')
+    cases = {}
+    for case in revisions:
+        if not isinstance(case, dict) or not _nonblank(case.get('id')):
+            raise ValueError('each source revision needs a nonblank id')
+        key = case['id'].strip()
+        source = case.get('source_id')
+        if key in cases:
+            raise ValueError(f'{key}: duplicate source revision id')
+        if not _nonblank(source) or source not in by_id or by_id[source]['kind'] != 'source':
+            raise ValueError(f'{key}: source_id must identify a declared source')
+        before, after = case.get('expected_text'), case.get('replacement_text')
+        if not _nonblank(before) or not _nonblank(after):
+            raise ValueError(f'{key}: expected_text and replacement_text must be nonblank strings')
+        if before != by_id[source]['text']:
+            raise ValueError(f'{key}: expected_text does not match the baseline source')
+        cases[key] = (source, after)
+    return cases
+
+
 def audit(records, *, pair_sensitivity=False, dependency_groups=None,
-          group_pair_sensitivity=False, minimum_removals=False):
+          group_pair_sensitivity=False, minimum_removals=False, source_revisions=None):
     by_id = validate(records)
     lineage = ancestry(by_id)
     source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
@@ -136,6 +160,8 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None,
             raise ValueError('group pair audit requires declared dependency groups')
         if len(groups) > GROUP_PAIR_AUDIT_MAX_GROUPS:
             raise ValueError(f'group pair audit supports at most {GROUP_PAIR_AUDIT_MAX_GROUPS} groups')
+    revisions = (None if source_revisions is None
+                 else validate_source_revisions(source_revisions, by_id))
     engine = ForesightEngine()
     initial = {f.name: log(f.probability) for f in engine.futures}
     row_log = {
@@ -228,6 +254,42 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None,
                            'leader_changed': first != leaders(prior_weights)},
         }
 
+    if revisions is not None:
+        # Recompute from the same prior and all original source IDs, substituting
+        # exactly one source text. Scenarios are not cumulative and descendants
+        # are not reclassified or counted as new origins.
+        cases = []
+        for key, (source, replacement) in sorted(revisions.items()):
+            updated_log = {f.name: log(engine.calculate_resonance(f, replacement))
+                           for f in engine.futures}
+            revised_weights = normalized({
+                name: fsum([base, *(updated_log[name] if k == source else row_log[k][name]
+                                    for k in source_ids)])
+                for name, base in initial.items()
+            })
+            current = leaders(revised_weights)
+            # Compare to actual fresh recomputation with the source absent,
+            # including the no-evidence case, not an asserted rival outcome.
+            remaining = [k for k in source_ids if k != source]
+            removed_weights = normalized(total(remaining))
+            removed_leaders = leaders(removed_weights)
+            changed = current != first
+            cases.append({
+                'revision_id': key, 'source_id': source, 'origin': by_id[source]['origin'],
+                'expected_text': by_id[source]['text'], 'replacement_text': replacement,
+                'source_count': len(source_ids), 'weights': revised_weights,
+                'leaders': current, 'leader_changed': changed,
+                'original_leaders_retained': sorted(set(first).intersection(current)),
+                'weight_redistributed_pp': 50 * fsum(abs(eligible[n] - revised_weights[n])
+                                                     for n in eligible),
+                'removal_comparator': {'prior_only': not remaining, 'weights': removed_weights,
+                                       'leaders': removed_leaders,
+                                       'leader_changed': removed_leaders != first},
+                'missed_by_single_removal': (changed and bool(remaining)
+                                             and removed_leaders == first),
+            })
+        result['source_revision_sensitivity'] = cases
+
     if groups is not None:
         covered = set().union(*(set(ids) for ids in groups.values()))
         results = []
@@ -279,14 +341,20 @@ def main():
                         help='audit each pair of declared groups as one union (requires --groups, max 40 groups)')
     parser.add_argument('--minimum-removals', action='store_true',
                         help='find smallest removal sets changing leaders while evidence remains (max 12 sources)')
+    parser.add_argument('--revisions', type=Path,
+                        help='JSON array of counterfactual single-source text replacements (max 100 cases)')
     args = parser.parse_args()
     try:
         records = json.loads(args.input.read_text(encoding='utf-8'))
         groups = json.loads(args.groups.read_text(encoding='utf-8')) if args.groups else None
         if args.groups and groups is None:
             raise ValueError('dependency groups must be a JSON array, not null')
+        revisions = json.loads(args.revisions.read_text(encoding='utf-8')) if args.revisions else None
+        if args.revisions and revisions is None:
+            raise ValueError('source revisions must be a JSON array, not null')
         result = audit(records, pair_sensitivity=args.pairs, dependency_groups=groups,
-                       group_pair_sensitivity=args.group_pairs, minimum_removals=args.minimum_removals)
+                       group_pair_sensitivity=args.group_pairs, minimum_removals=args.minimum_removals,
+                       source_revisions=revisions)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))
