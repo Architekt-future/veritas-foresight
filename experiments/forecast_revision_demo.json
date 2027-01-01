@@ -1,0 +1,35 @@
+{
+  "question_id": "support-wrong",
+  "reason": "Synthetic counterevidence opposing earlier high probability, before outcome.",
+  "outcome_status": "UNRESOLVED",
+  "new_evidence": [
+    {
+      "id": "wrong-counter",
+      "kind": "source",
+      "origin": "fixture:independent-counter",
+      "text": "New contrary fixture evidence about the simulated milestone.",
+      "reference": "synthetic:counter",
+      "published_at": "2026-01-02T00:00:00Z",
+      "known_at": "2026-01-02T00:00:00Z"
+    }
+  ],
+  "source_revisions": [],
+  "groups": [
+    {
+      "id": "support-wrong-g0",
+      "source_ids": [
+        "support-wrong-s0"
+      ],
+      "likelihood_ratio": 4,
+      "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+    },
+    {
+      "id": "g-counter",
+      "source_ids": [
+        "wrong-counter"
+      ],
+      "likelihood_ratio": 0.1,
+      "basis": "Declared simulated strong opposing evidence; not data-driven."
+    }
+  ]
+}
