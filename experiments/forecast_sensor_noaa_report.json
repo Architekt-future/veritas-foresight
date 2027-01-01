@@ -1,0 +1,742 @@
+{
+  "payload": {
+    "availability_basis": "Observed UTC calendar-day surrogate at 00:00Z, available_at assumed date + 3 days at 12:00Z. No original issue-time vintage in reconstructed archive; not proved historically available. Target day + 3 days at 12:00Z; only resolution strictly earlier than issue time can enter rolling training. Normalized archive slice SHA256: 7ef48c0f0a224e36cca2bed90a5a8e1a3bfadb83cd6bb9e19b0b008c196cad33",
+    "candidate_only": true,
+    "duplicate_rows": 0,
+    "experiments": {
+      "missing_all": {
+        "by_scenario_year": {
+          "NOAA-NYC-TMAX-R01:2020": {
+            "adaptive_grouped": 0.0709302759383426,
+            "n": 366,
+            "seasonal_prior": 0.0709302759383426,
+            "single_sensor": 0.0709302759383426,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2021": {
+            "adaptive_grouped": 0.08300543468367878,
+            "n": 365,
+            "seasonal_prior": 0.08300543468367878,
+            "single_sensor": 0.08300543468367878,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2022": {
+            "adaptive_grouped": 0.06820792429452872,
+            "n": 365,
+            "seasonal_prior": 0.06820792429452872,
+            "single_sensor": 0.06820792429452872,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2023": {
+            "adaptive_grouped": 0.09744735221516271,
+            "n": 365,
+            "seasonal_prior": 0.09744735221516271,
+            "single_sensor": 0.09744735221516271,
+            "uniform": 0.25
+          }
+        },
+        "denominator": 1461,
+        "issues_with_anomaly": 0,
+        "issues_with_learned_conflict": 0,
+        "issues_with_raw_conflict": 0,
+        "issues_with_weak_signals": 0,
+        "issues_without_usable_group": 1461,
+        "missing_source_instances": 4383,
+        "paired_case_ids_sha256": "aaf331f887bd9f49090da5de3c66419aef39b13878ea2210b5de1cf2cd65421d",
+        "paired_predictions_sha256": "93d67f7844669b12d1abe73bd995942b16f267b7845bba8c3dc86c4fbb6d1ffa",
+        "scores": {
+          "adaptive_grouped": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.013953488372093023,
+                "mean_probability": 0.06642334647803033,
+                "n": 645
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.0392156862745098,
+                "mean_probability": 0.12841735212121885,
+                "n": 204
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.3835616438356164,
+                "mean_probability": 0.2787706247792836,
+                "n": 73
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.17647058823529413,
+                "mean_probability": 0.30976778766281554,
+                "n": 51
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.45,
+                "mean_probability": 0.4564024743506723,
+                "n": 120
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.75,
+                "mean_probability": 0.6412559261100519,
+                "n": 120
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.9565217391304348,
+                "mean_probability": 0.7729616877345749,
+                "n": 115
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.9624060150375939,
+                "mean_probability": 0.8337714367703553,
+                "n": 133
+              }
+            ],
+            "brier": 0.0798916088836506,
+            "log_loss": 0.2813124026024437,
+            "n": 1461
+          },
+          "seasonal_prior": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.013953488372093023,
+                "mean_probability": 0.06642334647803033,
+                "n": 645
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.0392156862745098,
+                "mean_probability": 0.12841735212121885,
+                "n": 204
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.3835616438356164,
+                "mean_probability": 0.2787706247792836,
+                "n": 73
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.17647058823529413,
+                "mean_probability": 0.30976778766281554,
+                "n": 51
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.45,
+                "mean_probability": 0.4564024743506723,
+                "n": 120
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.75,
+                "mean_probability": 0.6412559261100519,
+                "n": 120
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.9565217391304348,
+                "mean_probability": 0.7729616877345749,
+                "n": 115
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.9624060150375939,
+                "mean_probability": 0.8337714367703553,
+                "n": 133
+              }
+            ],
+            "brier": 0.0798916088836506,
+            "log_loss": 0.2813124026024437,
+            "n": 1461
+          },
+          "single_sensor": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.013953488372093023,
+                "mean_probability": 0.06642334647803033,
+                "n": 645
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.0392156862745098,
+                "mean_probability": 0.12841735212121885,
+                "n": 204
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.3835616438356164,
+                "mean_probability": 0.2787706247792836,
+                "n": 73
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.17647058823529413,
+                "mean_probability": 0.30976778766281554,
+                "n": 51
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.45,
+                "mean_probability": 0.4564024743506723,
+                "n": 120
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.75,
+                "mean_probability": 0.6412559261100519,
+                "n": 120
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.9565217391304348,
+                "mean_probability": 0.7729616877345749,
+                "n": 115
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.9624060150375939,
+                "mean_probability": 0.8337714367703553,
+                "n": 133
+              }
+            ],
+            "brier": 0.0798916088836506,
+            "log_loss": 0.2813124026024437,
+            "n": 1461
+          },
+          "uniform": {
+            "bins": [
+              {
+                "bin": 5,
+                "event_rate": 0.29842573579739906,
+                "mean_probability": 0.5,
+                "n": 1461
+              }
+            ],
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "n": 1461
+          }
+        },
+        "source_instances": 4383
+      },
+      "none": {
+        "by_scenario_year": {
+          "NOAA-NYC-TMAX-R01:2020": {
+            "adaptive_grouped": 0.06243578647860034,
+            "n": 366,
+            "seasonal_prior": 0.0709302759383426,
+            "single_sensor": 0.06842569344551239,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2021": {
+            "adaptive_grouped": 0.07763742738917279,
+            "n": 365,
+            "seasonal_prior": 0.08300543468367878,
+            "single_sensor": 0.08236572517693792,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2022": {
+            "adaptive_grouped": 0.05992962947651403,
+            "n": 365,
+            "seasonal_prior": 0.06820792429452872,
+            "single_sensor": 0.06199501655085245,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2023": {
+            "adaptive_grouped": 0.08792795385916231,
+            "n": 365,
+            "seasonal_prior": 0.09744735221516271,
+            "single_sensor": 0.08955051807935806,
+            "uniform": 0.25
+          }
+        },
+        "denominator": 1461,
+        "issues_with_anomaly": 670,
+        "issues_with_learned_conflict": 901,
+        "issues_with_raw_conflict": 288,
+        "issues_with_weak_signals": 699,
+        "issues_without_usable_group": 0,
+        "missing_source_instances": 0,
+        "paired_case_ids_sha256": "aaf331f887bd9f49090da5de3c66419aef39b13878ea2210b5de1cf2cd65421d",
+        "paired_predictions_sha256": "192c635431b50a0b6ebf1d457d2c01ac65269c94b6f81217822d1c612fee36b0",
+        "scores": {
+          "adaptive_grouped": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.019801980198019802,
+                "mean_probability": 0.042129238503437326,
+                "n": 808
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.15306122448979592,
+                "mean_probability": 0.16362037871730203,
+                "n": 98
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.1794871794871795,
+                "mean_probability": 0.23884401550850948,
+                "n": 39
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.3870967741935484,
+                "mean_probability": 0.36279281447783146,
+                "n": 31
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.4594594594594595,
+                "mean_probability": 0.4460868070133552,
+                "n": 37
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.5102040816326531,
+                "mean_probability": 0.5515192943524114,
+                "n": 49
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.6451612903225806,
+                "mean_probability": 0.6419485051691262,
+                "n": 62
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.7922077922077922,
+                "mean_probability": 0.7619034899532883,
+                "n": 77
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.8951048951048951,
+                "mean_probability": 0.8620013678369193,
+                "n": 143
+              },
+              {
+                "bin": 9,
+                "event_rate": 0.9829059829059829,
+                "mean_probability": 0.9144310855405438,
+                "n": 117
+              }
+            ],
+            "brier": 0.0719761647951661,
+            "log_loss": 0.24843455822982655,
+            "n": 1461
+          },
+          "seasonal_prior": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.013953488372093023,
+                "mean_probability": 0.06642334647803033,
+                "n": 645
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.0392156862745098,
+                "mean_probability": 0.12841735212121885,
+                "n": 204
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.3835616438356164,
+                "mean_probability": 0.2787706247792836,
+                "n": 73
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.17647058823529413,
+                "mean_probability": 0.30976778766281554,
+                "n": 51
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.45,
+                "mean_probability": 0.4564024743506723,
+                "n": 120
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.75,
+                "mean_probability": 0.6412559261100519,
+                "n": 120
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.9565217391304348,
+                "mean_probability": 0.7729616877345749,
+                "n": 115
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.9624060150375939,
+                "mean_probability": 0.8337714367703553,
+                "n": 133
+              }
+            ],
+            "brier": 0.0798916088836506,
+            "log_loss": 0.2813124026024437,
+            "n": 1461
+          },
+          "single_sensor": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.03788748564867968,
+                "mean_probability": 0.026477002870198132,
+                "n": 871
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.078125,
+                "mean_probability": 0.14152668772997662,
+                "n": 64
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.16666666666666666,
+                "mean_probability": 0.26477847196786486,
+                "n": 18
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.5,
+                "mean_probability": 0.3317060388837127,
+                "n": 26
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.3125,
+                "mean_probability": 0.42801333516689904,
+                "n": 16
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.5483870967741935,
+                "mean_probability": 0.5581546710534371,
+                "n": 31
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.4444444444444444,
+                "mean_probability": 0.6365467670565463,
+                "n": 36
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.6753246753246753,
+                "mean_probability": 0.7570542917302225,
+                "n": 77
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.7415730337078652,
+                "mean_probability": 0.8638634564686792,
+                "n": 89
+              },
+              {
+                "bin": 9,
+                "event_rate": 0.9699570815450643,
+                "mean_probability": 0.9420344904416774,
+                "n": 233
+              }
+            ],
+            "brier": 0.07557933855624005,
+            "log_loss": 0.253392159072905,
+            "n": 1461
+          },
+          "uniform": {
+            "bins": [
+              {
+                "bin": 5,
+                "event_rate": 0.29842573579739906,
+                "mean_probability": 0.5,
+                "n": 1461
+              }
+            ],
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "n": 1461
+          }
+        },
+        "source_instances": 4383
+      },
+      "reverse_all": {
+        "by_scenario_year": {
+          "NOAA-NYC-TMAX-R01:2020": {
+            "adaptive_grouped": 0.10195259622792824,
+            "n": 366,
+            "seasonal_prior": 0.0709302759383426,
+            "single_sensor": 0.16514825517168366,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2021": {
+            "adaptive_grouped": 0.10468062122912179,
+            "n": 365,
+            "seasonal_prior": 0.08300543468367878,
+            "single_sensor": 0.15475291164519336,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2022": {
+            "adaptive_grouped": 0.09603911494033579,
+            "n": 365,
+            "seasonal_prior": 0.06820792429452872,
+            "single_sensor": 0.15348054039185258,
+            "uniform": 0.25
+          },
+          "NOAA-NYC-TMAX-R01:2023": {
+            "adaptive_grouped": 0.12233878296931651,
+            "n": 365,
+            "seasonal_prior": 0.09744735221516271,
+            "single_sensor": 0.16598589986144408,
+            "uniform": 0.25
+          }
+        },
+        "denominator": 1461,
+        "issues_with_anomaly": 670,
+        "issues_with_learned_conflict": 651,
+        "issues_with_raw_conflict": 288,
+        "issues_with_weak_signals": 699,
+        "issues_without_usable_group": 0,
+        "missing_source_instances": 0,
+        "paired_case_ids_sha256": "aaf331f887bd9f49090da5de3c66419aef39b13878ea2210b5de1cf2cd65421d",
+        "paired_predictions_sha256": "e05ac0224187ed92232384526c1ed6a716a2576e56a8424e24cf409393f9e2d2",
+        "scores": {
+          "adaptive_grouped": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.018518518518518517,
+                "mean_probability": 0.0826907826201354,
+                "n": 54
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.028106508875739646,
+                "mean_probability": 0.1322369567063382,
+                "n": 676
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.1456953642384106,
+                "mean_probability": 0.24550343134589822,
+                "n": 151
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.390625,
+                "mean_probability": 0.3421762679259564,
+                "n": 64
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.4122137404580153,
+                "mean_probability": 0.45021601283264756,
+                "n": 131
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.5254237288135594,
+                "mean_probability": 0.5606896950367962,
+                "n": 59
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.825,
+                "mean_probability": 0.6514015044993005,
+                "n": 160
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.9202898550724637,
+                "mean_probability": 0.735842978277523,
+                "n": 138
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.8846153846153846,
+                "mean_probability": 0.8327543423074613,
+                "n": 26
+              },
+              {
+                "bin": 9,
+                "event_rate": 1.0,
+                "mean_probability": 0.9119542024985963,
+                "n": 2
+              }
+            ],
+            "brier": 0.10624983552708712,
+            "log_loss": 0.36079990326919675,
+            "n": 1461
+          },
+          "seasonal_prior": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.013953488372093023,
+                "mean_probability": 0.06642334647803033,
+                "n": 645
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.0392156862745098,
+                "mean_probability": 0.12841735212121885,
+                "n": 204
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.3835616438356164,
+                "mean_probability": 0.2787706247792836,
+                "n": 73
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.17647058823529413,
+                "mean_probability": 0.30976778766281554,
+                "n": 51
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.45,
+                "mean_probability": 0.4564024743506723,
+                "n": 120
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.75,
+                "mean_probability": 0.6412559261100519,
+                "n": 120
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.9565217391304348,
+                "mean_probability": 0.7729616877345749,
+                "n": 115
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.9624060150375939,
+                "mean_probability": 0.8337714367703553,
+                "n": 133
+              }
+            ],
+            "brier": 0.0798916088836506,
+            "log_loss": 0.2813124026024437,
+            "n": 1461
+          },
+          "single_sensor": {
+            "bins": [
+              {
+                "bin": 0,
+                "event_rate": 0.2857142857142857,
+                "mean_probability": 0.06665908426151532,
+                "n": 14
+              },
+              {
+                "bin": 1,
+                "event_rate": 0.34782608695652173,
+                "mean_probability": 0.1703348611842957,
+                "n": 69
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.03761755485893417,
+                "mean_probability": 0.22267415892644035,
+                "n": 638
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.1534090909090909,
+                "mean_probability": 0.33891653489396306,
+                "n": 176
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.5986842105263158,
+                "mean_probability": 0.44929569862350505,
+                "n": 152
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.8037974683544303,
+                "mean_probability": 0.5614834044848755,
+                "n": 158
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.2839506172839506,
+                "mean_probability": 0.6345974570264523,
+                "n": 81
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.4880952380952381,
+                "mean_probability": 0.7513549496578349,
+                "n": 84
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.8356164383561644,
+                "mean_probability": 0.8624817225350169,
+                "n": 73
+              },
+              {
+                "bin": 9,
+                "event_rate": 0.875,
+                "mean_probability": 0.9186437376414724,
+                "n": 16
+              }
+            ],
+            "brier": 0.1598455337685045,
+            "log_loss": 0.4992119938295528,
+            "n": 1461
+          },
+          "uniform": {
+            "bins": [
+              {
+                "bin": 5,
+                "event_rate": 0.29842573579739906,
+                "mean_probability": 0.5,
+                "n": 1461
+              }
+            ],
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "n": 1461
+          }
+        },
+        "source_instances": 4383
+      }
+    },
+    "input_sha256": "86ffcc33d268613dd9adabab20d502e586e4990a7a733183c5fe641498818aa3",
+    "mode": "retrospective-operational-time-mask-not-vintage-blind",
+    "production_authority": false,
+    "registered_scenarios": [
+      {
+        "id": "NOAA-NYC-TMAX-R01",
+        "no": "Central Park TMAX <25°C next calendar day",
+        "resolution_rule": "Central Park daily TMAX >= 250 tenths deg C on day after issue calendar date; complement TMAX < 250",
+        "yes": "Central Park TMAX >=25°C next calendar day"
+      }
+    ],
+    "schema": "foresight-sensor-report-v0.3",
+    "status": "RETROSPECTIVE_OR_SYNTHETIC_CANDIDATE_NOT_VALIDATED",
+    "study_id": "NOAA-NYC-TMAX-R01",
+    "test_cases_missing_outcome": 0,
+    "test_issues": 1461,
+    "train_issues": 3652,
+    "unique_observations": 15528
+  },
+  "sha256": "4da9d26c15f3cd485c69de2cd87643e0de8e168ec7489f779182d7135f047387"
+}
