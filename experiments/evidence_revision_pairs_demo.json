@@ -1,0 +1,6 @@
+[
+  {"id":"field-correction","source_id":"field","expected_text":"Climate and solar measurements.","replacement_text":"Surveillance measurements."},
+  {"id":"grid-correction","source_id":"grid","expected_text":"Renewable energy output rose.","replacement_text":"Surveillance reports."},
+  {"id":"field-wording-control","source_id":"field","expected_text":"Climate and solar measurements.","replacement_text":"Climate and solar records."},
+  {"id":"lab-no-op","source_id":"lab","expected_text":"Ecology and carbon measurements.","replacement_text":"Ecology and carbon measurements."}
+]
