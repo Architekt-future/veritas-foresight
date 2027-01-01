@@ -1,0 +1,469 @@
+{
+  "payload": {
+    "availability_basis": "synthetic timestamps",
+    "candidate_only": true,
+    "duplicate_rows": 0,
+    "experiments": {
+      "missing_all": {
+        "by_scenario_year": {
+          "Y:2020": {
+            "adaptive_grouped": 0.26049400796519445,
+            "n": 48,
+            "seasonal_prior": 0.26049400796519445,
+            "single_sensor": 0.26049400796519445,
+            "uniform": 0.25
+          }
+        },
+        "denominator": 48,
+        "issues_with_anomaly": 0,
+        "issues_with_learned_conflict": 0,
+        "issues_with_raw_conflict": 0,
+        "issues_with_weak_signals": 0,
+        "issues_without_usable_group": 48,
+        "missing_source_instances": 144,
+        "paired_case_ids_sha256": "00f633cb98b3ce30b1f3338f6c4de848c70580a792c88f02c351c8bc82bde844",
+        "paired_predictions_sha256": "e0b0f16466e1244f3e3f3b9dd60b92eaea9da16f68866713df73f098a21471ed",
+        "scores": {
+          "adaptive_grouped": {
+            "bins": [
+              {
+                "bin": 4,
+                "event_rate": 0.75,
+                "mean_probability": 0.4771947010682722,
+                "n": 8
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.48717948717948717,
+                "mean_probability": 0.5360566764096608,
+                "n": 39
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6035714285714285,
+                "n": 1
+              }
+            ],
+            "brier": 0.26049400796519445,
+            "log_loss": 0.7143426277604519,
+            "n": 48
+          },
+          "seasonal_prior": {
+            "bins": [
+              {
+                "bin": 4,
+                "event_rate": 0.75,
+                "mean_probability": 0.4771947010682722,
+                "n": 8
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.48717948717948717,
+                "mean_probability": 0.5360566764096608,
+                "n": 39
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6035714285714285,
+                "n": 1
+              }
+            ],
+            "brier": 0.26049400796519445,
+            "log_loss": 0.7143426277604519,
+            "n": 48
+          },
+          "single_sensor": {
+            "bins": [
+              {
+                "bin": 4,
+                "event_rate": 0.75,
+                "mean_probability": 0.4771947010682722,
+                "n": 8
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.48717948717948717,
+                "mean_probability": 0.5360566764096608,
+                "n": 39
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6035714285714285,
+                "n": 1
+              }
+            ],
+            "brier": 0.26049400796519445,
+            "log_loss": 0.7143426277604519,
+            "n": 48
+          },
+          "uniform": {
+            "bins": [
+              {
+                "bin": 5,
+                "event_rate": 0.5208333333333334,
+                "mean_probability": 0.5,
+                "n": 48
+              }
+            ],
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "n": 48
+          }
+        },
+        "source_instances": 144
+      },
+      "none": {
+        "by_scenario_year": {
+          "Y:2020": {
+            "adaptive_grouped": 0.1373475771370055,
+            "n": 48,
+            "seasonal_prior": 0.26049400796519445,
+            "single_sensor": 0.11009584765899506,
+            "uniform": 0.25
+          }
+        },
+        "denominator": 48,
+        "issues_with_anomaly": 37,
+        "issues_with_learned_conflict": 32,
+        "issues_with_raw_conflict": 39,
+        "issues_with_weak_signals": 15,
+        "issues_without_usable_group": 0,
+        "missing_source_instances": 4,
+        "paired_case_ids_sha256": "00f633cb98b3ce30b1f3338f6c4de848c70580a792c88f02c351c8bc82bde844",
+        "paired_predictions_sha256": "0b7459fa8e885581decd2bd873acf447eb8008b86b2d735307c3b27e21a4a055",
+        "scores": {
+          "adaptive_grouped": {
+            "bins": [
+              {
+                "bin": 1,
+                "event_rate": 0.0,
+                "mean_probability": 0.17116809289361737,
+                "n": 5
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.0,
+                "mean_probability": 0.23327879615667504,
+                "n": 7
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.75,
+                "mean_probability": 0.35866423498145084,
+                "n": 4
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.5,
+                "mean_probability": 0.43078647604686754,
+                "n": 2
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.14285714285714285,
+                "mean_probability": 0.5342279472480206,
+                "n": 7
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.625,
+                "mean_probability": 0.6268972394506425,
+                "n": 8
+              },
+              {
+                "bin": 7,
+                "event_rate": 1.0,
+                "mean_probability": 0.7370355998913561,
+                "n": 3
+              },
+              {
+                "bin": 8,
+                "event_rate": 1.0,
+                "mean_probability": 0.8479678383768935,
+                "n": 12
+              }
+            ],
+            "brier": 0.1373475771370055,
+            "log_loss": 0.4355112044044726,
+            "n": 48
+          },
+          "seasonal_prior": {
+            "bins": [
+              {
+                "bin": 4,
+                "event_rate": 0.75,
+                "mean_probability": 0.4771947010682722,
+                "n": 8
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.48717948717948717,
+                "mean_probability": 0.5360566764096608,
+                "n": 39
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6035714285714285,
+                "n": 1
+              }
+            ],
+            "brier": 0.26049400796519445,
+            "log_loss": 0.7143426277604519,
+            "n": 48
+          },
+          "single_sensor": {
+            "bins": [
+              {
+                "bin": 1,
+                "event_rate": 0.0,
+                "mean_probability": 0.18911388343710545,
+                "n": 2
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.06666666666666667,
+                "mean_probability": 0.22481419264417737,
+                "n": 15
+              },
+              {
+                "bin": 3,
+                "event_rate": 0.0,
+                "mean_probability": 0.34952288125791664,
+                "n": 2
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.0,
+                "mean_probability": 0.41590546436759573,
+                "n": 2
+              },
+              {
+                "bin": 5,
+                "event_rate": 1.0,
+                "mean_probability": 0.5810016340967611,
+                "n": 1
+              },
+              {
+                "bin": 6,
+                "event_rate": 1.0,
+                "mean_probability": 0.6366579764751605,
+                "n": 2
+              },
+              {
+                "bin": 7,
+                "event_rate": 1.0,
+                "mean_probability": 0.7817224225784452,
+                "n": 5
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.8421052631578947,
+                "mean_probability": 0.8227974123381934,
+                "n": 19
+              }
+            ],
+            "brier": 0.11009584765899506,
+            "log_loss": 0.39095405439673914,
+            "n": 48
+          },
+          "uniform": {
+            "bins": [
+              {
+                "bin": 5,
+                "event_rate": 0.5208333333333334,
+                "mean_probability": 0.5,
+                "n": 48
+              }
+            ],
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "n": 48
+          }
+        },
+        "source_instances": 144
+      },
+      "reverse_all": {
+        "by_scenario_year": {
+          "Y:2020": {
+            "adaptive_grouped": 0.4846399498783751,
+            "n": 48,
+            "seasonal_prior": 0.26049400796519445,
+            "single_sensor": 0.5621616489234075,
+            "uniform": 0.25
+          }
+        },
+        "denominator": 48,
+        "issues_with_anomaly": 37,
+        "issues_with_learned_conflict": 29,
+        "issues_with_raw_conflict": 39,
+        "issues_with_weak_signals": 15,
+        "issues_without_usable_group": 0,
+        "missing_source_instances": 4,
+        "paired_case_ids_sha256": "00f633cb98b3ce30b1f3338f6c4de848c70580a792c88f02c351c8bc82bde844",
+        "paired_predictions_sha256": "fe4a9706293e63cab0ff5c81795a8bd1b281a18fd30e927ca71b9c4687690ce0",
+        "scores": {
+          "adaptive_grouped": {
+            "bins": [
+              {
+                "bin": 1,
+                "event_rate": 1.0,
+                "mean_probability": 0.15502797592835935,
+                "n": 5
+              },
+              {
+                "bin": 2,
+                "event_rate": 1.0,
+                "mean_probability": 0.26176201474720023,
+                "n": 6
+              },
+              {
+                "bin": 3,
+                "event_rate": 1.0,
+                "mean_probability": 0.37257385275053845,
+                "n": 5
+              },
+              {
+                "bin": 4,
+                "event_rate": 0.75,
+                "mean_probability": 0.4488646215728038,
+                "n": 4
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.4444444444444444,
+                "mean_probability": 0.5448821719956667,
+                "n": 9
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6223189429594909,
+                "n": 2
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.3333333333333333,
+                "mean_probability": 0.7508818110661307,
+                "n": 6
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.0,
+                "mean_probability": 0.843961307643249,
+                "n": 11
+              }
+            ],
+            "brier": 0.4846399498783751,
+            "log_loss": 1.2619560237970844,
+            "n": 48
+          },
+          "seasonal_prior": {
+            "bins": [
+              {
+                "bin": 4,
+                "event_rate": 0.75,
+                "mean_probability": 0.4771947010682722,
+                "n": 8
+              },
+              {
+                "bin": 5,
+                "event_rate": 0.48717948717948717,
+                "mean_probability": 0.5360566764096608,
+                "n": 39
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6035714285714285,
+                "n": 1
+              }
+            ],
+            "brier": 0.26049400796519445,
+            "log_loss": 0.7143426277604519,
+            "n": 48
+          },
+          "single_sensor": {
+            "bins": [
+              {
+                "bin": 1,
+                "event_rate": 1.0,
+                "mean_probability": 0.18305674923345294,
+                "n": 5
+              },
+              {
+                "bin": 2,
+                "event_rate": 0.8421052631578947,
+                "mean_probability": 0.22589362753850936,
+                "n": 19
+              },
+              {
+                "bin": 3,
+                "event_rate": 1.0,
+                "mean_probability": 0.3456478955243756,
+                "n": 3
+              },
+              {
+                "bin": 6,
+                "event_rate": 0.0,
+                "mean_probability": 0.6398081797052507,
+                "n": 3
+              },
+              {
+                "bin": 7,
+                "event_rate": 0.0,
+                "mean_probability": 0.7669014991446685,
+                "n": 3
+              },
+              {
+                "bin": 8,
+                "event_rate": 0.06666666666666667,
+                "mean_probability": 0.8218200773774863,
+                "n": 15
+              }
+            ],
+            "brier": 0.5621616489234075,
+            "log_loss": 1.4271530525775533,
+            "n": 48
+          },
+          "uniform": {
+            "bins": [
+              {
+                "bin": 5,
+                "event_rate": 0.5208333333333334,
+                "mean_probability": 0.5,
+                "n": 48
+              }
+            ],
+            "brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "n": 48
+          }
+        },
+        "source_instances": 144
+      }
+    },
+    "input_sha256": "4fb6f2483012be88c8b14093da6a9dbf282ba01c949a880f728bb080059f1c4c",
+    "mode": "synthetic",
+    "production_authority": false,
+    "registered_scenarios": [
+      {
+        "id": "Y",
+        "no": "no toy event",
+        "resolution_rule": "seeded label",
+        "yes": "toy event"
+      }
+    ],
+    "schema": "foresight-sensor-report-v0.3",
+    "status": "RETROSPECTIVE_OR_SYNTHETIC_CANDIDATE_NOT_VALIDATED",
+    "study_id": "TOY-37",
+    "test_cases_missing_outcome": 0,
+    "test_issues": 48,
+    "train_issues": 96,
+    "unique_observations": 432
+  },
+  "sha256": "9bb1fe3834d4e8ba99a385064b3f74858a76dd87b9b34febf2a35da6fc0e3caa"
+}

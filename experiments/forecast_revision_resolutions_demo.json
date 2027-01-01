@@ -1,0 +1,34 @@
+[
+  {
+    "id": "support-correct",
+    "outcome": "YES",
+    "known_at": "2026-01-06T00:00:00Z",
+    "reference": "synthetic:resolution:support-correct",
+    "basis": "Fixed fixture result, not a real-world observation.",
+    "first_conclusive_at": "2026-01-04T00:00:00Z"
+  },
+  {
+    "id": "support-wrong",
+    "outcome": "NO",
+    "known_at": "2026-01-06T00:00:00Z",
+    "reference": "synthetic:resolution:support-wrong",
+    "basis": "Fixed fixture result, not a real-world observation.",
+    "first_conclusive_at": "2026-01-04T00:00:00Z"
+  },
+  {
+    "id": "oppose-correct",
+    "outcome": "NO",
+    "known_at": "2026-01-06T00:00:00Z",
+    "reference": "synthetic:resolution:oppose-correct",
+    "basis": "Fixed fixture result, not a real-world observation.",
+    "first_conclusive_at": "2026-01-04T00:00:00Z"
+  },
+  {
+    "id": "conflict",
+    "outcome": "YES",
+    "known_at": "2026-01-06T00:00:00Z",
+    "reference": "synthetic:resolution:conflict",
+    "basis": "Fixed fixture result, not a real-world observation.",
+    "first_conclusive_at": "2026-01-04T00:00:00Z"
+  }
+]

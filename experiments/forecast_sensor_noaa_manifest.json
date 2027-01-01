@@ -1,0 +1,50 @@
+{
+  "data_source": "NOAA National Centers for Environmental Information (GHCN-Daily, DOI 10.7289/V5D21VHZ).",
+  "documentation": [
+    "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+    "https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc%3AC00861/html",
+    "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt"
+  ],
+  "normalized_format": "Original by-station CSV rows (TMAX, date-range, three US stations only), header added, sorted by (station,date), LF; flags retained.",
+  "normalized_slice_bytes": 601824,
+  "normalized_slice_rows": 15528,
+  "normalized_slice_sha256": "7ef48c0f0a224e36cca2bed90a5a8e1a3bfadb83cd6bb9e19b0b008c196cad33",
+  "protocol_pin_commit": "710f0a0749a1a5ec5b8a18f54844f7ef65163748",
+  "protocol_sha256": "c2d7e595c6e1f0f1f6c3f7a30b31550a3d538130695df81fe4b9c41054424401",
+  "raw_downloads": [
+    {
+      "bytes": 1822352,
+      "sha256": "11292d578aa91c6ed8546d993a36bed31a24aeda139349d00ed6c5af2eae39b5",
+      "station": "USW00094728",
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/USW00094728.csv.gz"
+    },
+    {
+      "bytes": 1555334,
+      "sha256": "f842fccd35aa70ccc069f2c3967dff0530af2e921433a519298908223072bccb",
+      "station": "USW00014732",
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/USW00014732.csv.gz"
+    },
+    {
+      "bytes": 2119763,
+      "sha256": "6f1fd62c9e390e7a94bbb3afca300ed5a6aafec886c4f708b0b16054ce83d5d8",
+      "station": "USW00014734",
+      "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/USW00014734.csv.gz"
+    }
+  ],
+  "retrieval_day_utc": "2027-01-01",
+  "rights": "Public US-station NOAA archive observation subset; no third-party text or private data. Source credited; license of software separate from data.",
+  "selection": [
+    [
+      "2009-11-01",
+      "2024-01-02"
+    ],
+    [
+      "USW00094728",
+      "USW00014732",
+      "USW00014734"
+    ],
+    "TMAX"
+  ],
+  "study_id": "NOAA-NYC-TMAX-R01",
+  "vintage": "Current reconstructed archive snapshot, no historical availability timestamps; mask is a modeled assumption, not proven."
+}
