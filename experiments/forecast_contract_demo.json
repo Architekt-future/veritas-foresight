@@ -1,0 +1,201 @@
+{
+  "cohort_id": "synthetic-controls-only",
+  "mode": "synthetic",
+  "questions": [
+    {
+      "id": "support-correct",
+      "question": "Will fictional milestone support-correct occur before the deadline?",
+      "yes_rule": "Synthetic outcome record explicitly says support-correct occurred by deadline.",
+      "no_rule": "Synthetic outcome record explicitly confirms support-correct did not occur by deadline. Mere absence of documentation is UNKNOWN.",
+      "deadline": "2026-01-05T00:00:00Z",
+      "resolution_source": "synthetic outcome register",
+      "prior": 0.5,
+      "evidence": [
+        {
+          "id": "support-correct-s0",
+          "kind": "source",
+          "origin": "fixture:support-correct-s0",
+          "reference": "synthetic:support-correct-s0",
+          "text": "Climate solar renewable energy increase.",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z",
+          "veritas": {
+            "version": "synthetic-v30.8-shaped",
+            "status": "advisory",
+            "context_score": 0.25,
+            "input_sha256": "6c5820c10ff8b7747493ac85a23cac0273aba7bcaaf12b361fcab35e6c97e5fc"
+          }
+        },
+        {
+          "id": "echo",
+          "kind": "reprint",
+          "text": "AI model automation intelligence neural compute data",
+          "parents": [
+            "support-correct-s0"
+          ],
+          "reference": "synthetic:echo",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "groups": [
+        {
+          "id": "support-correct-g0",
+          "source_ids": [
+            "support-correct-s0"
+          ],
+          "likelihood_ratio": 4,
+          "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+        }
+      ]
+    },
+    {
+      "id": "support-wrong",
+      "question": "Will fictional milestone support-wrong occur before the deadline?",
+      "yes_rule": "Synthetic outcome record explicitly says support-wrong occurred by deadline.",
+      "no_rule": "Synthetic outcome record explicitly confirms support-wrong did not occur by deadline. Mere absence of documentation is UNKNOWN.",
+      "deadline": "2026-01-05T00:00:00Z",
+      "resolution_source": "synthetic outcome register",
+      "prior": 0.5,
+      "evidence": [
+        {
+          "id": "support-wrong-s0",
+          "kind": "source",
+          "origin": "fixture:support-wrong-s0",
+          "reference": "synthetic:support-wrong-s0",
+          "text": "AI automation model compute expand.",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "groups": [
+        {
+          "id": "support-wrong-g0",
+          "source_ids": [
+            "support-wrong-s0"
+          ],
+          "likelihood_ratio": 4,
+          "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+        }
+      ]
+    },
+    {
+      "id": "oppose-correct",
+      "question": "Will fictional milestone oppose-correct occur before the deadline?",
+      "yes_rule": "Synthetic outcome record explicitly says oppose-correct occurred by deadline.",
+      "no_rule": "Synthetic outcome record explicitly confirms oppose-correct did not occur by deadline. Mere absence of documentation is UNKNOWN.",
+      "deadline": "2026-01-05T00:00:00Z",
+      "resolution_source": "synthetic outcome register",
+      "prior": 0.5,
+      "evidence": [
+        {
+          "id": "oppose-correct-s0",
+          "kind": "source",
+          "origin": "fixture:oppose-correct-s0",
+          "reference": "synthetic:oppose-correct-s0",
+          "text": "AI model compute data expands.",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "groups": [
+        {
+          "id": "oppose-correct-g0",
+          "source_ids": [
+            "oppose-correct-s0"
+          ],
+          "likelihood_ratio": 0.25,
+          "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "question": "Will fictional milestone conflict occur before the deadline?",
+      "yes_rule": "Synthetic outcome record explicitly says conflict occurred by deadline.",
+      "no_rule": "Synthetic outcome record explicitly confirms conflict did not occur by deadline. Mere absence of documentation is UNKNOWN.",
+      "deadline": "2026-01-05T00:00:00Z",
+      "resolution_source": "synthetic outcome register",
+      "prior": 0.5,
+      "evidence": [
+        {
+          "id": "conflict-s0",
+          "kind": "source",
+          "origin": "fixture:conflict-s0",
+          "reference": "synthetic:conflict-s0",
+          "text": "Climate carbon renewable solar energy.",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "conflict-s1",
+          "kind": "source",
+          "origin": "fixture:conflict-s1",
+          "reference": "synthetic:conflict-s1",
+          "text": "Government control censorship improved.",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "groups": [
+        {
+          "id": "conflict-g0",
+          "source_ids": [
+            "conflict-s0"
+          ],
+          "likelihood_ratio": 4,
+          "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+        },
+        {
+          "id": "conflict-g1",
+          "source_ids": [
+            "conflict-s1"
+          ],
+          "likelihood_ratio": 0.25,
+          "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "question": "Will fictional milestone missing occur before the deadline?",
+      "yes_rule": "Synthetic outcome record explicitly says missing occurred by deadline.",
+      "no_rule": "Synthetic outcome record explicitly confirms missing did not occur by deadline. Mere absence of documentation is UNKNOWN.",
+      "deadline": "2026-01-05T00:00:00Z",
+      "resolution_source": "synthetic outcome register",
+      "prior": 0.5,
+      "evidence": [
+        {
+          "id": "missing-s0",
+          "kind": "source",
+          "origin": "fixture:missing-s0",
+          "reference": "synthetic:missing-s0",
+          "text": "Network mutual adaptation.",
+          "published_at": "2026-01-01T00:00:00Z",
+          "known_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "groups": [
+        {
+          "id": "missing-g0",
+          "source_ids": [
+            "missing-s0"
+          ],
+          "likelihood_ratio": 2,
+          "basis": "Declared simulated likelihood ratio, hand-set for this negative/positive control."
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "question": "Will fictional milestone pending occur before the deadline?",
+      "yes_rule": "Synthetic outcome record explicitly says pending occurred by deadline.",
+      "no_rule": "Synthetic outcome record explicitly confirms pending did not occur by deadline. Mere absence of documentation is UNKNOWN.",
+      "deadline": "2026-01-10T00:00:00Z",
+      "resolution_source": "synthetic outcome register",
+      "prior": 0.5,
+      "evidence": [],
+      "groups": []
+    }
+  ]
+}
