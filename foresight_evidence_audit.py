@@ -12,6 +12,7 @@ DEPENDENCY_AUDIT_MAX_GROUPS = 100
 GROUP_PAIR_AUDIT_MAX_GROUPS = 40
 MINIMUM_AUDIT_MAX_SOURCES = 12
 REVISION_AUDIT_MAX_CASES = 100
+REVISION_PAIR_AUDIT_MAX_CASES = 40
 
 KINDS = {'source', 'reprint', 'interpretation', 'generated', 'unknown'}
 
@@ -145,7 +146,8 @@ def validate_source_revisions(revisions, by_id):
 
 
 def audit(records, *, pair_sensitivity=False, dependency_groups=None,
-          group_pair_sensitivity=False, minimum_removals=False, source_revisions=None):
+          group_pair_sensitivity=False, minimum_removals=False, source_revisions=None,
+          revision_pair_sensitivity=False):
     by_id = validate(records)
     lineage = ancestry(by_id)
     source_ids = sorted(key for key, row in by_id.items() if row['kind'] == 'source')
@@ -162,6 +164,11 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None,
             raise ValueError(f'group pair audit supports at most {GROUP_PAIR_AUDIT_MAX_GROUPS} groups')
     revisions = (None if source_revisions is None
                  else validate_source_revisions(source_revisions, by_id))
+    if revision_pair_sensitivity:
+        if revisions is None:
+            raise ValueError('revision pair audit requires declared source revisions')
+        if len(revisions) > REVISION_PAIR_AUDIT_MAX_CASES:
+            raise ValueError(f'revision pair audit supports at most {REVISION_PAIR_AUDIT_MAX_CASES} cases')
     engine = ForesightEngine()
     initial = {f.name: log(f.probability) for f in engine.futures}
     row_log = {
@@ -289,6 +296,52 @@ def audit(records, *, pair_sensitivity=False, dependency_groups=None,
                                              and removed_leaders == first),
             })
         result['source_revision_sensitivity'] = cases
+        if revision_pair_sensitivity:
+            # Distinct-source scenarios compose against one frozen baseline.
+            # Two alternatives targeting the same record are incompatible,
+            # even if their replacement text is identical.
+            by_revision = {case['revision_id']: case for case in cases}
+            pair_cases, incompatible = [], []
+            revision_logs = {
+                key: {f.name: log(engine.calculate_resonance(f, replacement))
+                      for f in engine.futures}
+                for key, (_, replacement) in revisions.items()
+            }
+            for a, b in combinations(sorted(revisions), 2):
+                left, right = revisions[a][0], revisions[b][0]
+                if left == right:
+                    incompatible.append({'revision_ids': [a, b], 'source_id': left})
+                    continue
+                replacement_logs = {left: revision_logs[a], right: revision_logs[b]}
+                weights = normalized({
+                    name: fsum([base, *(replacement_logs.get(k, row_log[k])[name]
+                                        for k in source_ids)])
+                    for name, base in initial.items()
+                })
+                current = leaders(weights)
+                changed = current != first
+                remaining = [k for k in source_ids if k not in replacement_logs]
+                removed_weights = normalized(total(remaining))
+                removed_leaders = leaders(removed_weights)
+                pair_cases.append({
+                    'revision_ids': [a, b], 'source_ids': sorted([left, right]),
+                    'source_count': len(source_ids), 'weights': weights,
+                    'leaders': current, 'leader_changed': changed,
+                    'original_leaders_retained': sorted(set(first).intersection(current)),
+                    'weight_redistributed_pp': 50 * fsum(abs(eligible[n] - weights[n])
+                                                         for n in eligible),
+                    'missed_by_single_revisions': changed and not (
+                        by_revision[a]['leader_changed'] or by_revision[b]['leader_changed']),
+                    'removal_comparator': {
+                        'prior_only': not remaining, 'weights': removed_weights,
+                        'leaders': removed_leaders, 'leader_changed': removed_leaders != first,
+                    },
+                    'missed_by_pair_removal': (changed and bool(remaining)
+                                               and removed_leaders == first),
+                })
+            result['source_revision_pair_sensitivity'] = {
+                'pairs': pair_cases, 'incompatible_same_source': incompatible,
+            }
 
     if groups is not None:
         covered = set().union(*(set(ids) for ids in groups.values()))
@@ -343,6 +396,8 @@ def main():
                         help='find smallest removal sets changing leaders while evidence remains (max 12 sources)')
     parser.add_argument('--revisions', type=Path,
                         help='JSON array of counterfactual single-source text replacements (max 100 cases)')
+    parser.add_argument('--revision-pairs', action='store_true',
+                        help='audit pairs of distinct-source revisions (requires --revisions, max 40 cases)')
     args = parser.parse_args()
     try:
         records = json.loads(args.input.read_text(encoding='utf-8'))
@@ -354,7 +409,7 @@ def main():
             raise ValueError('source revisions must be a JSON array, not null')
         result = audit(records, pair_sensitivity=args.pairs, dependency_groups=groups,
                        group_pair_sensitivity=args.group_pairs, minimum_removals=args.minimum_removals,
-                       source_revisions=revisions)
+                       source_revisions=revisions, revision_pair_sensitivity=args.revision_pairs)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))
